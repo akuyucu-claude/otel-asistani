@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="refresh" content="3600">
+<title>AK Yapı İnşaat — CEO Asistanı</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #131820;
+    --border: #1e2736;
+    --text: #c8d6e5;
+    --muted: #667788;
+    --accent: #4fc3f7;
+    --green: #66bb6a;
+    --red: #ef5350;
+    --amber: #ffb74d;
+    --purple: #ab47bc;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .header-left h1 { font-size: 22px; font-weight: 700; color: #fff; }
+  .header-left .subtitle { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .header-right {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 13px; color: var(--muted);
+  }
+  .header-right a { color: var(--accent); text-decoration: none; font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .header-right a:hover { background: var(--surface); }
+  .agent-status {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    background: #0d2b1a; color: var(--green); font-size: 12px; font-weight: 600;
+  }
+  .agent-status .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .kpi-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-card .value { font-size: 28px; font-weight: 700; color: #fff; margin: 6px 0 2px; }
+  .kpi-card .trend { font-size: 13px; }
+  .kpi-card .trend.up { color: var(--green); }
+  .kpi-card .trend.warn { color: var(--amber); }
+  .kpi-card .trend.down { color: var(--red); }
+  .kpi-card .sub { font-size: 12px; color: var(--muted); }
+
+  /* Alerts */
+  .alerts {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px;
+  }
+  .alerts h3 { font-size: 13px; color: var(--amber); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .alert-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-badge {
+    padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  }
+  .alert-badge.critical { background: #3d1111; color: var(--red); }
+  .alert-badge.warning { background: #332400; color: var(--amber); }
+
+  /* Bottom Grid */
+  .bottom-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px;
+  }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .panel h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+  /* Chart (ASCII-style bars with CSS) */
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 10px; }
+  .chart-bar {
+    flex: 1; border-radius: 4px 4px 0 0; position: relative;
+    min-width: 12px; background: linear-gradient(to top, var(--accent), #81d4fa);
+    opacity: 0.85; transition: opacity 0.3s;
+  }
+  .chart-bar:hover { opacity: 1; }
+  .chart-bar .tooltip {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: var(--muted); white-space: nowrap;
+  }
+  .chart-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--muted); }
+
+  /* Radar items */
+  .radar-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .radar-item:last-child { border-bottom: none; }
+  .radar-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .radar-icon.price { background: #1a1a2e; } 
+  .radar-icon.tender { background: #1a2e1a; }
+  .radar-icon.competitor { background: #2e1a1a; }
+  .radar-body .title { font-size: 13px; color: #fff; }
+  .radar-body .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+  }
+
+  /* AGENDA GRID */
+  .agenda-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 20px;
+  }
+  .agenda-panel { padding: 18px 20px; }
+  .agenda-meta {
+    font-size: 12px; color: var(--muted); margin: 6px 0 16px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .agenda-meta strong { color: #fff; }
+  .agenda-dot { font-weight: bold; }
+
+  .meeting-item {
+    display: flex; gap: 12px; padding: 12px;
+    border-radius: 8px; margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .meeting-item.ready { border-left: 3px solid var(--green); }
+  .meeting-item.missing { border-left: 3px solid var(--amber); background: #1a1400; }
+  .meeting-time {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    min-width: 40px; padding-top: 2px;
+  }
+  .meeting-body { flex: 1; }
+  .meeting-title { font-size: 13px; color: #fff; font-weight: 600; }
+  .meeting-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .meeting-badge {
+    font-size: 10px; font-weight: 700; padding: 4px 8px;
+    border-radius: 6px; white-space: nowrap; align-self: center;
+  }
+  .meeting-badge.ok { background: #0d2b1a; color: var(--green); }
+  .meeting-badge.warn { background: #332400; color: var(--amber); }
+
+  .action-counts {
+    display: flex; gap: 10px; margin: 8px 0 14px; flex-wrap: wrap;
+  }
+  .action-badge {
+    font-size: 11px; padding: 5px 10px; border-radius: 8px;
+  }
+  .action-badge.critical { background: #3d1111; color: var(--red); }
+  .action-badge.today { background: #332400; color: var(--amber); }
+  .action-badge.week { background: #0d1b2e; color: var(--accent); }
+  .action-badge strong { font-size: 16px; margin-left: 2px; }
+
+  .action-section { margin-bottom: 12px; }
+  .action-section:last-child { margin-bottom: 0; }
+  .action-section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .action-section-title.critical { color: var(--red); }
+  .action-section-title.today { color: var(--amber); }
+  .action-item {
+    font-size: 12px; color: var(--text); padding: 3px 0;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .action-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .action-dot.critical { background: var(--red); }
+  .action-dot.today { background: var(--amber); }
+  .action-dot.week { background: var(--accent); }
+
+  /* DELEGATION */
+  .delegation-panel { margin-bottom: 20px; padding: 18px 20px; }
+  .delegation-summary {
+    font-size: 12px; color: var(--muted); margin: 8px 0 16px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .delegation-summary strong { color: #fff; }
+  .delegation-summary .sep { font-weight: bold; }
+  .del-stat.overdue { color: var(--red); }
+  .del-stat.approaching { color: var(--amber); }
+  .delegation-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .delegate-card {
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .delegate-name {
+    font-size: 13px; color: #fff; font-weight: 700; margin-bottom: 4px;
+  }
+  .delegate-count {
+    font-size: 11px; color: var(--muted); margin-bottom: 10px;
+  }
+  .del-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 6px;
+    font-weight: 600; margin-left: 4px;
+  }
+  .del-badge.ok { background: #0d2b1a; color: var(--green); }
+  .del-badge.overdue { background: #3d1111; color: var(--red); }
+  .del-badge.warn { background: #332400; color: var(--amber); }
+  .delegate-task {
+    font-size: 11px; color: var(--muted); padding: 4px 0;
+    border-bottom: 1px solid #1a1f2a; line-height: 1.4;
+  }
+  .delegate-task:last-child { border-bottom: none; }
+  .delegate-task.overdue { color: var(--red); }
+  .delegate-task.approaching { color: var(--amber); }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .agenda-grid { grid-template-columns: 1fr; }
+    .delegation-grid { grid-template-columns: repeat(2, 1fr); }
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 500px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>AK Yapı İnşaat</h1>
+      <div class="subtitle">CEO Asistanı — Komuta Merkezi</div>
+    </div>
+    <div class="header-right">
+      <span id="date">18 Mayıs 2026, Perşembe</span>
+      <a href="/ceo/yonetim/">⚙️ Yönetim</a>
+      <div class="agent-status"><span class="dot"></span> Canlı</div>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="label">Nakit Pozisyonu</div>
+      <div class="value" id="cash">₺2.847.000</div>
+      <div class="trend up">↗ %12 aylık</div>
+      <div class="sub">3 banka hesabı toplamı</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Tahsilat Bekleyen</div>
+      <div class="value" id="receivables">₺1.230.000</div>
+      <div class="trend warn">⚠ 7 fatura gecikmiş</div>
+      <div class="sub">Toplam 23 açık fatura</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Bu Ay Nakit Akış</div>
+      <div class="value" id="cashflow">+₺412.000</div>
+      <div class="trend up">↗ projeksiyon +₺680K</div>
+      <div class="sub">Giriş ₺1.84M / Çıkış ₺1.43M</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Açık İşler</div>
+      <div class="value" id="tasks">27</div>
+      <div class="trend warn">14 kritik</div>
+      <div class="sub">6 proje aktif</div>
+    </div>
+  </div>
+
+  <!-- GÜNDEM + AKSIYON -->
+  <div class="agenda-grid">
+    <!-- BUGÜNKÜ GÜNDEM -->
+    <div class="panel agenda-panel">
+      <h3>📅 Bugünkü Gündem — <span id="agenda-date">18 Mayıs</span></h3>
+      <div class="agenda-meta">
+        <span id="meeting-count">3 toplantı</span>
+        <span class="agenda-dot">·</span>
+        <span>İlk: <strong id="first-meeting">09:30</strong></span>
+      </div>
+      <div id="meetings-list">
+        <div class="meeting-item ready">
+          <div class="meeting-time">09:30</div>
+          <div class="meeting-body">
+            <div class="meeting-title">İcra Kurulu Toplantısı</div>
+            <div class="meeting-detail">👥 CFO, COO, Teknik Müdür</div>
+            <div class="meeting-detail">📋 Bütçe revizyonu, ihale durumu</div>
+          </div>
+          <div class="meeting-badge ok">✓ Hazır</div>
+        </div>
+        <div class="meeting-item ready">
+          <div class="meeting-time">11:00</div>
+          <div class="meeting-body">
+            <div class="meeting-title">XYZ İnşaat — Tahsilat Görüşmesi</div>
+            <div class="meeting-detail">👥 Mali İşler Müdürü</div>
+            <div class="meeting-detail">⚠ 620K TL gecikmiş tahsilat</div>
+          </div>
+          <div class="meeting-badge ok">✓ Hazır</div>
+        </div>
+        <div class="meeting-item missing">
+          <div class="meeting-time">14:30</div>
+          <div class="meeting-body">
+            <div class="meeting-title">İstanbul BB İhale — Teknik Toplantı</div>
+            <div class="meeting-detail">👥 Teknik ekip</div>
+            <div class="meeting-detail">📋 Son başvuru: 31 Mayıs (13 gün)</div>
+          </div>
+          <div class="meeting-badge warn">⚡ Eksik hazırlık</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AKSIYON TAKIP -->
+    <div class="panel agenda-panel">
+      <h3>✅ Aksiyon Takip</h3>
+      <div class="action-counts">
+        <span class="action-badge critical">🔴 Gecikmiş <strong id="overdue-count">3</strong></span>
+        <span class="action-badge today">🟡 Bugün <strong id="today-count">5</strong></span>
+        <span class="action-badge week">🔵 Bu Hafta <strong id="week-count">11</strong></span>
+      </div>
+      <div id="actions-list">
+        <div class="action-section">
+          <div class="action-section-title critical">🔴 Gecikmiş</div>
+          <div class="action-item"><span class="action-dot critical"></span>ABC Demir sipariş takibi — 2 gün</div>
+          <div class="action-item"><span class="action-dot critical"></span>Metro Yapı hak ediş onayı — 4 gün</div>
+          <div class="action-item"><span class="action-dot critical"></span>E-fatura Mayıs kapanış kontrolü</div>
+        </div>
+        <div class="action-section">
+          <div class="action-section-title today">🟡 Bugün</div>
+          <div class="action-item"><span class="action-dot today"></span>İcra kurulu sunumu hazırla</div>
+          <div class="action-item"><span class="action-dot today"></span>SGK bildirim onayı</div>
+          <div class="action-item"><span class="action-dot today"></span>Yeni iş makinesi kiralama kararı</div>
+          <div class="action-item"><span class="action-dot today"></span>XYZ İnşaat görüşme notları</div>
+          <div class="action-item"><span class="action-dot today"></span>Akaryakıt siparişi onayı</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELEGASYON -->
+  <div class="panel delegation-panel">
+    <h3>🎯 Delegasyon Durumu</h3>
+    <div class="delegation-summary">
+      <span>Toplam: <strong id="del-total">8</strong> görev</span>
+      <span class="sep">·</span>
+      <span><strong id="del-people">4</strong> kişi</span>
+      <span class="sep">·</span>
+      <span class="del-stat overdue">Gecikmiş: <strong id="del-overdue">2</strong></span>
+      <span class="sep">·</span>
+      <span class="del-stat approaching">Yaklaşan: <strong id="del-approaching">1</strong></span>
+    </div>
+    <div class="delegation-grid" id="delegation-list">
+      <div class="delegate-card">
+        <div class="delegate-name">Ahmet Bey</div>
+        <div class="delegate-count">2 görev <span class="del-badge overdue">1 gecikmiş</span></div>
+        <div class="delegate-task overdue">KV Router Redis LangCache — 18 Mayıs ⚠</div>
+        <div class="delegate-task">SGK fark ücreti güncelleme — 22 Mayıs</div>
+      </div>
+      <div class="delegate-card">
+        <div class="delegate-name">Mehmet Bey</div>
+        <div class="delegate-count">2 görev <span class="del-badge ok">tümü zamanında</span></div>
+        <div class="delegate-task">Komtaş Scope Clarifier — 20 Mayıs</div>
+        <div class="delegate-task">UAOL BOBJ canlı test — 25 Mayıs</div>
+      </div>
+      <div class="delegate-card">
+        <div class="delegate-name">Ayşe Hanım</div>
+        <div class="delegate-count">2 görev <span class="del-badge warn">1 yaklaşıyor</span></div>
+        <div class="delegate-task approaching">BOBJ mock rapor ekleme — Yarın 12:00 ⚡</div>
+        <div class="delegate-task">Odoo migration planı — 21 Mayıs</div>
+      </div>
+      <div class="delegate-card">
+        <div class="delegate-name">Can Bey</div>
+        <div class="delegate-count">2 görev <span class="del-badge overdue">1 gecikmiş</span></div>
+        <div class="delegate-task overdue">Industry crawler keyword — 17 Mayıs ⚠</div>
+        <div class="delegate-task">Türk Telekom demo sunumu — 23 Mayıs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="alerts">
+    <h3>⚠ Dikkat Gerektirenler</h3>
+    <div id="alerts-list">
+      <div class="alert-item">
+        <span class="alert-badge critical">Tahsilat</span>
+        XYZ İnşaat — 620.000 TL, 12 gün gecikti. Hatırlatma mail'i bugün atıldı.
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge warning">SGK</span>
+        Mayıs ayı SGK bildirimi son gün: 23 Mayıs 2026 (5 gün kaldı).
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge critical">Tedarik</span>
+        ABC Demir — 45 ton inşaat demiri siparişi teslim tarihi 2 gün geçti.
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge warning">İhale</span>
+        İstanbul Büyükşehir Belediyesi yol yapım ihalesi — son başvuru 31 Mayıs.
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+    <!-- CASH FLOW CHART -->
+    <div class="panel">
+      <h3>Nakit Akışı — Son 30 Gün (TL)</h3>
+      <div class="chart" id="chart"></div>
+      <div class="chart-labels">
+        <span>19 Nis</span><span>24 Nis</span><span>29 Nis</span><span>4 May</span><span>9 May</span><span>14 May</span><span>18 May</span>
+      </div>
+    </div>
+
+    <!-- INDUSTRY RADAR -->
+    <div class="panel">
+      <h3>Sektör Radarı</h3>
+      <div id="radar-list">
+        <div class="radar-item">
+          <div class="radar-icon price">📊</div>
+          <div class="radar-body">
+            <div class="title">Demir-çelik fiyatları %3 arttı</div>
+            <div class="desc">Kardemir yeni liste fiyatlarını açıkladı. Ton başına +450 TL.</div>
+          </div>
+        </div>
+        <div class="radar-item">
+          <div class="radar-icon tender">🏗</div>
+          <div class="radar-body">
+            <div class="title">Yeni ihale: İstanbul BB yol yapım</div>
+            <div class="desc">Yaklaşık maliyet 180M TL. 4 etap, 22 km asfalt.</div>
+          </div>
+        </div>
+        <div class="radar-item">
+          <div class="radar-icon competitor">🏢</div>
+          <div class="radar-body">
+            <div class="title">YapıMerkez yeni ekipman yatırımı</div>
+            <div class="desc">3 adet yeni ekskavatör + 2 kamyon filosuna ekledi.</div>
+          </div>
+        </div>
+        <div class="radar-item">
+          <div class="radar-icon price">📋</div>
+          <div class="radar-body">
+            <div class="title">Akaryakıt fiyatları sabit</div>
+            <div class="desc">Motorin 42.70 TL/lt. Son 2 haftadır değişiklik yok.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>CEO Asistanı · Hermes Agent · KV Router</span>
+    <span id="updated">Son güncelleme: 18 May 2026 10:03</span>
+  </div>
+
+</div>
+
+<script>
+// Generate chart bars from data
+const chartData = [2100,1950,2200,2400,2600,2350,2500,2700,2550,2400,2650,2850,2750,2600,2500,2680,2900,3100,2950,2800,2700,2850,3050,3200,3000,2950,3100,3300,3150,2847];
+const maxVal = Math.max(...chartData) * 1.1;
+const chart = document.getElementById('chart');
+
+chartData.forEach(val => {
+  const bar = document.createElement('div');
+  bar.className = 'chart-bar';
+  bar.style.height = (val / maxVal * 100) + '%';
+  const tooltip = document.createElement('div');
+  tooltip.className = 'tooltip';
+  tooltip.textContent = '₺' + (val/1000).toFixed(0) + 'K';
+  bar.appendChild(tooltip);
+  chart.appendChild(bar);
+});
+
+// Today's date in Turkish
+const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const now = new Date();
+document.getElementById('date').textContent = now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ', ' + days[now.getDay()];
+document.getElementById('updated').textContent = 'Son güncelleme: ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' ' +
+  String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+</script>
+</body>
+</html>

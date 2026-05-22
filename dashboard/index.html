@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="refresh" content="3600">
+<title id="page-title">Otel Asistanı — Komuta Merkezi</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #131820;
+    --border: #1e2736;
+    --text: #c8d6e5;
+    --muted: #667788;
+    --accent: #4fc3f7;
+    --green: #66bb6a;
+    --red: #ef5350;
+    --amber: #ffb74d;
+    --purple: #ab47bc;
+    --teal: #26c6da;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .header-left h1 { font-size: 22px; font-weight: 700; color: #fff; }
+  .header-left .subtitle { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--muted); }
+  .agent-status {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    background: #0d2b1a; color: var(--green); font-size: 12px; font-weight: 600;
+  }
+  .agent-status .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .kpi-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-card .value { font-size: 28px; font-weight: 700; color: #fff; margin: 6px 0 2px; }
+  .kpi-card .trend { font-size: 13px; }
+  .kpi-card .trend.up { color: var(--green); }
+  .kpi-card .trend.warn { color: var(--amber); }
+  .kpi-card .trend.down { color: var(--red); }
+  .kpi-card .sub { font-size: 12px; color: var(--muted); }
+
+  /* Row 2: Rate parity + Reviews */
+  .mid-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  /* Panel */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .panel h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+  /* Rate parity table */
+  .rate-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rate-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding: 0 0 10px; text-align: left; font-weight: 600; }
+  .rate-table td { padding: 10px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  .rate-table .channel { color: #fff; font-weight: 500; }
+  .rate-table .price { font-weight: 700; font-size: 14px; }
+  .rate-table .parity-ok { color: var(--green); }
+  .rate-table .parity-high { color: var(--red); }
+  .rate-table .parity-low { color: var(--amber); }
+  .parity-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+  }
+  .parity-badge.ok { background: #0d2b1a; color: var(--green); }
+  .parity-badge.high { background: #3d1111; color: var(--red); }
+  .parity-badge.low { background: #332400; color: var(--amber); }
+
+  /* Review panel */
+  .review-score-row { display: flex; gap: 14px; margin-bottom: 16px; }
+  .review-score-box {
+    flex: 1; background: #0d1117; border-radius: 10px; padding: 14px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .review-score-box .platform { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+  .review-score-box .score { font-size: 28px; font-weight: 800; color: #fff; line-height: 1; }
+  .review-score-box .score.good { color: var(--green); }
+  .review-score-box .score.warn { color: var(--amber); }
+  .review-score-box .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .review-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .review-item:last-child { border-bottom: none; }
+  .review-sentiment { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .review-sentiment.pos { background: var(--green); }
+  .review-sentiment.neg { background: var(--red); }
+  .review-sentiment.mix { background: var(--amber); }
+  .review-text { flex: 1; color: var(--text); line-height: 1.4; }
+  .review-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* Sabah Brifing */
+  .briefing-panel { margin-bottom: 20px; }
+  .briefing-content {
+    background: #0d1117; border-radius: 10px; padding: 16px;
+    border: 1px solid var(--border); font-size: 13px; line-height: 1.7;
+    color: var(--text);
+  }
+  .briefing-content .brifing-time { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .briefing-item { padding: 4px 0; display: flex; gap: 8px; }
+  .briefing-item .bi-icon { flex-shrink: 0; width: 20px; text-align: center; }
+  .briefing-item .bi-text { flex: 1; }
+  .briefing-item.critical .bi-text { color: var(--amber); }
+
+  /* Alerts */
+  .alerts { margin-bottom: 20px; }
+  .alerts h3 { font-size: 13px; color: var(--amber); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .alert-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-badge { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .alert-badge.critical { background: #3d1111; color: var(--red); }
+  .alert-badge.warning { background: #332400; color: var(--amber); }
+  .alert-badge.info { background: #0d1b2e; color: var(--accent); }
+
+  /* Bottom: cash flow chart + friction map */
+  .bottom-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  /* Cash flow chart */
+  .cashflow-meta { display: flex; gap: 16px; margin-bottom: 14px; font-size: 13px; }
+  .cashflow-stat .cf-label { font-size: 11px; color: var(--muted); }
+  .cashflow-stat .cf-val { font-size: 16px; font-weight: 700; color: #fff; }
+  .cashflow-stat .cf-val.pos { color: var(--green); }
+  .cashflow-stat .cf-val.neg { color: var(--red); }
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: 10px; }
+  .chart-bar { flex: 1; border-radius: 3px 3px 0 0; position: relative; min-width: 8px; transition: opacity 0.3s; }
+  .chart-bar.income { background: linear-gradient(to top, #1565c0, #42a5f5); opacity: 0.85; }
+  .chart-bar.expense { background: linear-gradient(to top, #b71c1c, #ef5350); opacity: 0.7; }
+  .chart-bar:hover { opacity: 1; }
+  .chart-bar .tooltip { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--muted); white-space: nowrap; }
+  .chart-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--muted); }
+  .chart-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .chart-legend span { display: flex; align-items: center; gap: 4px; }
+  .chart-legend .dot { width: 8px; height: 8px; border-radius: 2px; }
+  .chart-legend .dot.income { background: #42a5f5; }
+  .chart-legend .dot.expense { background: #ef5350; }
+
+  /* Friction map */
+  .friction-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .friction-item:last-child { border-bottom: none; }
+  .friction-aspect { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+  .friction-aspect.high { background: #3d1111; color: var(--red); }
+  .friction-aspect.mid { background: #332400; color: var(--amber); }
+  .friction-aspect.low { background: #0d2b1a; color: var(--green); }
+  .friction-body .friction-title { font-size: 13px; color: #fff; }
+  .friction-body .friction-count { font-size: 11px; color: var(--muted); }
+
+  /* Footer */
+  .footer { padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* Action Bar */
+  .action-bar {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    margin-bottom: 20px;
+  }
+  .uc-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .uc-card .uc-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .uc-card .uc-name { font-size: 13px; color: #fff; font-weight: 600; }
+  .uc-card .uc-last { font-size: 10px; color: var(--muted); }
+  .uc-card .uc-last.ok { color: var(--green); }
+  .uc-card .uc-last.never { color: var(--amber); }
+
+  /* Action button */
+  .action-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: #1e2736; color: var(--accent);
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .action-btn:hover:not(:disabled) { background: #1e3a5f; border-color: var(--accent); }
+  .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .action-btn.loading { color: var(--amber); border-color: var(--amber); }
+  .action-btn.ok { color: var(--green); border-color: var(--green); background: #0d2b1a; }
+  .action-btn.err { color: var(--red); border-color: var(--red); background: #1a0d0d; }
+  .action-btn.sm { padding: 3px 8px; font-size: 10px; }
+
+  /* Panel header with action */
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .panel-header h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0; }
+
+  /* Inline review action */
+  .review-action { margin-left: 6px; flex-shrink: 0; }
+
+  /* Web Tarama Bar */
+  .web-bar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    background: linear-gradient(135deg, #0a1520, #0d1829);
+    border: 1px solid #1e3a5f; border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+  .web-bar-label {
+    font-size: 10px; color: var(--accent); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    white-space: nowrap; padding-right: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .web-cards { display: flex; gap: 10px; flex: 1; }
+  .uc-card.web { flex: 1; }
+
+  /* Dış Kaynaklar Section */
+  .web-data-section { margin-top: 20px; }
+  .web-data-section > h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .web-data-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .web-data-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .wdc-header {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #0a1520, #0d1829);
+  }
+  .wdc-icon { font-size: 16px; }
+  .wdc-title { font-size: 13px; font-weight: 600; color: #fff; flex: 1; }
+  .wdc-status { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: #1e2736; color: var(--muted); }
+  .wdc-status.ok { background: #0d2b1a; color: var(--green); }
+  .wdc-status.warn { background: #2b1a0d; color: var(--amber); }
+  .wdc-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .wdc-row { display: flex; justify-content: space-between; font-size: 12px; }
+  .wdc-row span:first-child { color: var(--muted); }
+  .wdc-alert { font-size: 12px; color: var(--amber); line-height: 1.5; }
+  .wdc-updated { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mid-grid, .bottom-grid, .web-data-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 500px) { .kpi-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1 id="otel-adi">Kapadokya Cave Otel</h1>
+      <div class="subtitle">Otel Asistanı — Komuta Merkezi</div>
+    </div>
+    <div class="header-right">
+      <span id="date">20 Mayıs 2026, Çarşamba</span>
+      <div class="agent-status"><span class="dot"></span> Canlı</div>
+    </div>
+  </div>
+
+  <!-- AJAN KONTROLLERİ -->
+  <div class="action-bar" id="action-bar">
+    <div class="uc-card">
+      <div class="uc-label">UC-H1</div>
+      <div class="uc-name">☀ Sabah Brifing</div>
+      <div class="uc-last never" id="last-H1">Henüz çalışmadı</div>
+      <button class="action-btn" onclick="triggerUC('H1', this)">▶ Çalıştır</button>
+    </div>
+    <div class="uc-card">
+      <div class="uc-label">UC-H3</div>
+      <div class="uc-name">📊 Rate Kontrol</div>
+      <div class="uc-last never" id="last-H3">Henüz çalışmadı</div>
+      <button class="action-btn" onclick="triggerUC('H3', this)">▶ Çalıştır</button>
+    </div>
+    <div class="uc-card">
+      <div class="uc-label">UC-H4</div>
+      <div class="uc-name">⭐ Yorum Tara</div>
+      <div class="uc-last never" id="last-H4">Henüz çalışmadı</div>
+      <button class="action-btn" onclick="triggerUC('H4', this)">▶ Çalıştır</button>
+    </div>
+    <div class="uc-card">
+      <div class="uc-label">UC-H2</div>
+      <div class="uc-name">💬 Konuk Mesajı</div>
+      <div class="uc-last never" id="last-H2">Henüz çalışmadı</div>
+      <button class="action-btn" onclick="triggerUC('H2', this)">▶ Çalıştır</button>
+    </div>
+    <div class="uc-card">
+      <div class="uc-label">UC-H5</div>
+      <div class="uc-name">💰 Nakit Akışı</div>
+      <div class="uc-last never" id="last-H5">Henüz çalışmadı</div>
+      <button class="action-btn" onclick="triggerUC('H5', this)">▶ Çalıştır</button>
+    </div>
+  </div>
+
+  <!-- WEB TARAMA KONTROLLERİ -->
+  <div class="web-bar">
+    <div class="web-bar-label">🌐 Web Tarama</div>
+    <div class="web-cards">
+      <div class="uc-card web">
+        <div class="uc-label">UC-H6</div>
+        <div class="uc-name">🏷 Rakip Fiyat</div>
+        <div class="uc-last never" id="last-H6">Henüz taranmadı</div>
+        <button class="action-btn" onclick="triggerUC('H6', this)">▶ Tara</button>
+      </div>
+      <div class="uc-card web">
+        <div class="uc-label">UC-H7</div>
+        <div class="uc-name">🌦 Hava Durumu</div>
+        <div class="uc-last never" id="last-H7">Henüz taranmadı</div>
+        <button class="action-btn" onclick="triggerUC('H7', this)">▶ Tara</button>
+      </div>
+      <div class="uc-card web">
+        <div class="uc-label">UC-H8</div>
+        <div class="uc-name">🎭 Yerel Etkinlik</div>
+        <div class="uc-last never" id="last-H8">Henüz taranmadı</div>
+        <button class="action-btn" onclick="triggerUC('H8', this)">▶ Tara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="label">Doluluk — Bu Gece</div>
+      <div class="value" id="doluluk">%87</div>
+      <div class="trend up" id="doluluk-trend">↗ 7 gün ort. %81</div>
+      <div class="sub" id="doluluk-sub">24/28 oda dolu · 4 müsait</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">RevPAR</div>
+      <div class="value" id="revpar">₺3.840</div>
+      <div class="trend up" id="revpar-trend">↗ Geçen hafta ₺3.510</div>
+      <div class="sub">Revenue Per Available Room</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">ADR (Ortalama Oda Fiyatı)</div>
+      <div class="value" id="adr">₺4.414</div>
+      <div class="trend up" id="adr-trend">↗ %9 sezon ortalamasının üstünde</div>
+      <div class="sub">Average Daily Rate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Review Puanı</div>
+      <div class="value" id="review-overall">9.1</div>
+      <div class="trend up" id="review-trend">↗ Geçen ay 8.8</div>
+      <div class="sub" id="review-sub">Google 4.7 · Booking 9.4</div>
+    </div>
+  </div>
+
+  <!-- RATE PARITY + REVIEWS -->
+  <div class="mid-grid">
+
+    <!-- Rate Parity -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📊 Rate Parity — Kanal Karşılaştırması</h3>
+        <button class="action-btn sm" onclick="triggerUC('H3', this)">🔍 Şimdi Kontrol Et</button>
+      </div>
+      <table class="rate-table" id="rate-table">
+        <thead>
+          <tr>
+            <th>Kanal</th>
+            <th>Gecelik Fiyat</th>
+            <th>Müsaitlik</th>
+            <th>Parite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="channel">Doğrudan Web</td>
+            <td class="price" style="color:#fff">₺4.200</td>
+            <td style="color:var(--green)">✓ Açık</td>
+            <td><span class="parity-badge ok">Referans</span></td>
+          </tr>
+          <tr>
+            <td class="channel">Booking.com</td>
+            <td class="price parity-high">₺4.620</td>
+            <td style="color:var(--green)">✓ Açık</td>
+            <td><span class="parity-badge high">+%10 Yüksek</span></td>
+          </tr>
+          <tr>
+            <td class="channel">Expedia</td>
+            <td class="price parity-ok">₺4.200</td>
+            <td style="color:var(--green)">✓ Açık</td>
+            <td><span class="parity-badge ok">✓ Pariteli</span></td>
+          </tr>
+          <tr>
+            <td class="channel">Airbnb</td>
+            <td class="price parity-low">₺3.850</td>
+            <td style="color:var(--amber)">2 oda</td>
+            <td><span class="parity-badge low">-%8 Düşük</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px; font-size:11px; color:var(--muted)" id="rate-updated">Son kontrol: 20 May 07:02</div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>⭐ Son Yorumlar</h3>
+        <button class="action-btn sm" onclick="triggerUC('H4', this)">📥 Yorum Tara</button>
+      </div>
+      <div class="review-score-row">
+        <div class="review-score-box">
+          <div class="platform">Google</div>
+          <div class="score good" id="google-score">4.7</div>
+          <div class="sub" id="google-count">284 yorum</div>
+        </div>
+        <div class="review-score-box">
+          <div class="platform">Booking</div>
+          <div class="score good" id="booking-score">9.4</div>
+          <div class="sub" id="booking-count">167 yorum</div>
+        </div>
+        <div class="review-score-box">
+          <div class="platform">TripAdv.</div>
+          <div class="score warn" id="tripadvisor-score">4.5</div>
+          <div class="sub" id="tripadvisor-count">89 yorum</div>
+        </div>
+      </div>
+      <div id="review-list">
+        <div class="review-item">
+          <div class="review-sentiment pos"></div>
+          <div class="review-text">Mağara odası inanılmazdı, kahvaltı mükemmeldi.</div>
+          <div class="review-meta">DE · 5★ · 19 May</div>
+          <button class="action-btn sm review-action" onclick="triggerUC('H4', this)" title="Yanıt taslağı hazırla">✍ Yanıt</button>
+        </div>
+        <div class="review-item">
+          <div class="review-sentiment neg"></div>
+          <div class="review-text">Wi-Fi sinyali odada çok zayıftı, akşam bağlanamadık.</div>
+          <div class="review-meta">EN · 2★ · 18 May</div>
+          <button class="action-btn sm review-action" onclick="triggerUC('H4', this)" title="Yanıt taslağı hazırla">✍ Yanıt</button>
+        </div>
+        <div class="review-item">
+          <div class="review-sentiment pos"></div>
+          <div class="review-text">Personel çok ilgiliydi, sabah balonunu organize ettiler.</div>
+          <div class="review-meta">RU · 5★ · 17 May</div>
+          <button class="action-btn sm review-action" onclick="triggerUC('H4', this)" title="Yanıt taslağı hazırla">✍ Yanıt</button>
+        </div>
+        <div class="review-item">
+          <div class="review-sentiment mix"></div>
+          <div class="review-text">Oda güzeldi ama check-in 15:00'te olması beklentimizi karşılamadı.</div>
+          <div class="review-meta">TR · 3★ · 16 May</div>
+          <button class="action-btn sm review-action" onclick="triggerUC('H4', this)" title="Yanıt taslağı hazırla">✍ Yanıt</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SABAH BRİFİNG -->
+  <div class="panel briefing-panel">
+    <div class="panel-header">
+      <h3>📋 Sabah Brifing — <span id="briefing-date">20 Mayıs 2026</span></h3>
+      <button class="action-btn sm" onclick="triggerUC('H1', this)">🔄 Yenile</button>
+    </div>
+    <div class="briefing-content">
+      <div class="brifing-time" id="briefing-time">⏰ 07:00'da hazırlandı · Hermes Agent</div>
+      <div id="briefing-items">
+        <div class="briefing-item">
+          <div class="bi-icon">🏨</div>
+          <div class="bi-text">Bugün 24/28 oda dolu (%87). Check-in beklenen: 6 rezervasyon (toplam 11 kişi). İlk varış 13:30 — Schmidt ailesi (Almanya, VIP not: fındık alerjisi).</div>
+        </div>
+        <div class="briefing-item critical">
+          <div class="bi-icon">⚠️</div>
+          <div class="bi-text">Booking.com fiyatı doğrudan web'in %10 üstünde — parite hatası. Booking extranet'ten düzeltilmesi önerilir.</div>
+        </div>
+        <div class="briefing-item">
+          <div class="bi-icon">⭐</div>
+          <div class="bi-text">Dün 3 yeni yorum: 2 pozitif (DE + RU), 1 negatif (EN — Wi-Fi şikayeti). Wi-Fi şikayetine yanıt taslağı hazır.</div>
+        </div>
+        <div class="briefing-item">
+          <div class="bi-icon">💰</div>
+          <div class="bi-text">Bu haftaki nakit projeksiyon: +₺142.000 net giriş. Haziran tatil yoğunluğu için 3 yıllık doluluk ortalaması %94 — erken fiyat artışı değerlendirilebilir.</div>
+        </div>
+        <div class="briefing-item">
+          <div class="bi-icon">🌤️</div>
+          <div class="bi-text">Ürgüp hava durumu: 24°C, açık. Balon uçuşu şartları ✓ ideal.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="panel alerts">
+    <h3>⚠ Dikkat Gerektirenler</h3>
+    <div id="alerts-list">
+      <div class="alert-item">
+        <span class="alert-badge critical">Rate Parity</span>
+        Booking.com fiyatı doğrudan web'den %10 yüksek (₺4.620 vs ₺4.200) — OTA komisyon kaybı + misafir güvensizliği riski.
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge warning">Wi-Fi</span>
+        Son 30 günde 4 yorum Wi-Fi şikayeti içeriyor — Friction Map'te "teknik altyapı" başlığı altında öncelikli sorun.
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge warning">Airbnb</span>
+        Airbnb fiyatı -%8 düşük (₺3.850). Extranet güncellenmesi önerilir.
+      </div>
+      <div class="alert-item">
+        <span class="alert-badge info">Öneri</span>
+        Haziran 15–30 doluluk trendi %94 — şu anki fiyat ₺4.200, dinamik artış için pencere açık.
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID: Cash Flow + Friction Map -->
+  <div class="bottom-grid">
+
+    <!-- 13 Haftalık Cash Flow -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>💰 Nakit Akışı — 13 Haftalık Projeksiyon</h3>
+        <button class="action-btn sm" onclick="triggerUC('H5', this)">📊 Güncelle</button>
+      </div>
+      <div class="cashflow-meta">
+        <div class="cashflow-stat">
+          <div class="cf-label">Bu Hafta Net</div>
+          <div class="cf-val pos" id="cf-week">+₺142K</div>
+        </div>
+        <div class="cashflow-stat">
+          <div class="cf-label">Mevcut Rezervasyon Geliri (13 Hafta)</div>
+          <div class="cf-val pos" id="cf-booked">₺1.84M</div>
+        </div>
+        <div class="cashflow-stat">
+          <div class="cf-label">En Düşük Nokta</div>
+          <div class="cf-val" id="cf-low">H7 ₺68K</div>
+        </div>
+      </div>
+      <div class="chart" id="cf-chart"></div>
+      <div class="chart-labels">
+        <span>H1</span><span>H2</span><span>H3</span><span>H4</span><span>H5</span>
+        <span>H6</span><span>H7</span><span>H8</span><span>H9</span><span>H10</span>
+        <span>H11</span><span>H12</span><span>H13</span>
+      </div>
+      <div class="chart-legend">
+        <span><span class="dot income"></span> Gelir (rezervasyon)</span>
+        <span><span class="dot expense"></span> Gider (işletme)</span>
+      </div>
+    </div>
+
+    <!-- Friction Map -->
+    <div class="panel">
+      <h3>🗺 Friction Map — Tekrarlayan Sorunlar</h3>
+      <div id="friction-list">
+        <div class="friction-item">
+          <span class="friction-aspect high">Wi-Fi</span>
+          <div class="friction-body">
+            <div class="friction-title">Bağlantı kalitesi — oda sinyali</div>
+            <div class="friction-count">Son 30 günde 4 yorum · Öncelik: Yüksek</div>
+          </div>
+        </div>
+        <div class="friction-item">
+          <span class="friction-aspect mid">Check-in</span>
+          <div class="friction-body">
+            <div class="friction-title">15:00 check-in saati geç bulunanlar</div>
+            <div class="friction-count">Son 30 günde 2 yorum · Öncelik: Orta</div>
+          </div>
+        </div>
+        <div class="friction-item">
+          <span class="friction-aspect mid">Otopark</span>
+          <div class="friction-body">
+            <div class="friction-title">Park yeri yetersiz — yazlık sezon</div>
+            <div class="friction-count">Son 30 günde 2 yorum · Öncelik: Orta</div>
+          </div>
+        </div>
+        <div class="friction-item">
+          <span class="friction-aspect low">Kahvaltı</span>
+          <div class="friction-body">
+            <div class="friction-title">Vegan seçenekleri az</div>
+            <div class="friction-count">1 yorum · Öncelik: Düşük</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:11px; color:var(--muted)" id="friction-updated">Son güncelleme: 19 May UC-H4 çalışması</div>
+    </div>
+
+  </div>
+
+  <!-- DIŞ KAYNAKLAR -->
+  <div class="web-data-section">
+    <h3>🌐 Dış Kaynak Verileri</h3>
+    <div class="web-data-grid">
+      <!-- Rakip Fiyatlar -->
+      <div class="web-data-card">
+        <div class="wdc-header">
+          <span class="wdc-icon">🏷</span>
+          <span class="wdc-title">Rakip Fiyatlar</span>
+          <span class="wdc-status" id="rakip-durum">Taranmadı</span>
+        </div>
+        <div class="wdc-body">
+          <div class="wdc-row"><span>Rakip Medyan</span><span id="rakip-medyan">—</span></div>
+          <div class="wdc-row"><span>Bizim Pozisyon</span><span id="rakip-sapma">—</span></div>
+          <div class="wdc-updated" id="rakip-tarama">UC-H6 ile tarayın</div>
+        </div>
+      </div>
+      <!-- Hava Durumu -->
+      <div class="web-data-card">
+        <div class="wdc-header">
+          <span class="wdc-icon">🌦</span>
+          <span class="wdc-title">Hava Durumu (7 Gün)</span>
+          <span class="wdc-status" id="hava-status">Taranmadı</span>
+        </div>
+        <div class="wdc-body">
+          <div class="wdc-alert" id="hava-uyari">UC-H7 ile günlük tahmin alın</div>
+          <div class="wdc-updated" id="hava-tarama">—</div>
+        </div>
+      </div>
+      <!-- Etkinlik Takvimi -->
+      <div class="web-data-card">
+        <div class="wdc-header">
+          <span class="wdc-icon">🎭</span>
+          <span class="wdc-title">Yerel Etkinlikler</span>
+          <span class="wdc-status" id="etkinlik-status">Taranmadı</span>
+        </div>
+        <div class="wdc-body">
+          <div class="wdc-alert" id="etkinlik-uyari">UC-H8 ile haftalık tarama yapın</div>
+          <div class="wdc-updated" id="etkinlik-tarama">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>Otel Asistanı · Hermes Agent v0.14.0 · CEO Asistanı Platform</span>
+    <span id="updated">Son güncelleme: 20 May 2026 07:00</span>
+  </div>
+
+</div>
+
+<script>
+// -----------------------------------------------------------------------
+// Ajan Konfigürasyonu — update_dashboard.py tarafından doldurulur
+// -----------------------------------------------------------------------
+const AGENT_CONFIG = {
+  vertical: 'otel',
+  slug: 'otel-demo',
+  api_base: '',   // boş = same origin (hem local hem production çalışır)
+};
+
+// -----------------------------------------------------------------------
+// UC Tetikleme — POST /api/{vertical}/{slug}/trigger/{uc}
+// -----------------------------------------------------------------------
+async function triggerUC(uc, btn) {
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.classList.remove('ok', 'err', 'loading');
+  btn.classList.add('loading');
+  btn.textContent = '⏳ Çalışıyor…';
+
+  const url = `${AGENT_CONFIG.api_base}/api/${AGENT_CONFIG.vertical}/${AGENT_CONFIG.slug}/trigger/${uc}`;
+  try {
+    const res = await fetch(url, { method: 'POST' });
+    const data = await res.json();
+
+    if (data.result && data.result.ok) {
+      btn.classList.remove('loading');
+      if (data.async) {
+        btn.classList.add('ok');
+        btn.textContent = '⏳ Taranıyor…';
+        setTimeout(async () => {
+          await loadVaultData();
+          btn.disabled = false;
+          btn.classList.remove('ok', 'loading');
+          btn.textContent = origText;
+        }, 90000);
+        return;
+      }
+      btn.classList.add('ok');
+      btn.textContent = '✓ Tamamlandı';
+      const lastEl = document.getElementById('last-' + uc);
+      if (lastEl) {
+        lastEl.textContent = 'Az önce çalıştı';
+        lastEl.classList.remove('never');
+        lastEl.classList.add('ok');
+      }
+    } else {
+      btn.classList.remove('loading');
+      btn.classList.add('err');
+      btn.textContent = '✗ Hata';
+    }
+  } catch (e) {
+    btn.classList.remove('loading');
+    btn.classList.add('err');
+    btn.textContent = '✗ Bağlantı Yok';
+  }
+
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.classList.remove('ok', 'err', 'loading');
+    btn.textContent = origText;
+  }, 3000);
+}
+
+// -----------------------------------------------------------------------
+// Vault verisi çek (sayfa açılışında)
+// -----------------------------------------------------------------------
+async function loadVaultData() {
+  const url = `${AGENT_CONFIG.api_base}/api/${AGENT_CONFIG.vertical}/${AGENT_CONFIG.slug}/vault`;
+  try {
+    const res = await fetch(url);
+    const payload = await res.json();
+    if (payload.demo || !payload.data) return;
+    const data = payload.data;
+
+    if (data.doluluk) {
+      const d = data.doluluk;
+      if (d.bugun_yuzde && d.bugun_yuzde !== '—')
+        document.getElementById('doluluk').textContent = '%' + d.bugun_yuzde;
+      if (d.dun_revpar && d.dun_revpar !== '—')
+        document.getElementById('revpar').textContent = '₺' + Number(d.dun_revpar).toLocaleString('tr-TR');
+      if (d.dun_adr && d.dun_adr !== '—')
+        document.getElementById('adr').textContent = '₺' + Number(d.dun_adr).toLocaleString('tr-TR');
+    }
+
+    if (data.rate_monitor && data.rate_monitor.son_kontrol && data.rate_monitor.son_kontrol !== '—')
+      document.getElementById('rate-updated').textContent = 'Son kontrol: ' + data.rate_monitor.son_kontrol;
+
+    // Son brifing — vault markdown, textContent ile XSS-güvenli render
+    if (data.last_brifing) {
+      const container = document.getElementById('briefing-items');
+      const pre = document.createElement('pre');
+      pre.style.cssText = 'white-space:pre-wrap;font-size:12px;color:var(--text);line-height:1.6';
+      pre.textContent = data.last_brifing;
+      container.replaceChildren(pre);
+    }
+
+    // Web tarama verileri
+    if (data.web_data) {
+      const wd = data.web_data;
+
+      if (wd.rakip && wd.rakip.son_tarama !== '—') {
+        const medyan = wd.rakip.rakip_medyan;
+        if (medyan && medyan !== '—')
+          document.getElementById('rakip-medyan').textContent = '₺' + Number(medyan).toLocaleString('tr-TR');
+        const sapma = wd.rakip.sapma_yuzdesi;
+        const sapmaEl = document.getElementById('rakip-sapma');
+        if (sapma && sapma !== '—') {
+          sapmaEl.textContent = sapma + '%';
+          sapmaEl.style.color = parseFloat(sapma) > 10 ? 'var(--red)' : parseFloat(sapma) < -5 ? 'var(--green)' : 'var(--text)';
+        }
+        const durum = wd.rakip.durum;
+        const durumEl = document.getElementById('rakip-durum');
+        if (durum && durum !== '—') {
+          durumEl.textContent = durum === 'ok' ? '✓ Uyumlu' : durum === 'dikkat' ? '⚠ Dikkat' : '⛔ Kritik';
+          durumEl.className = 'wdc-status ' + (durum === 'ok' ? 'ok' : 'warn');
+        }
+        document.getElementById('rakip-tarama').textContent = 'Son tarama: ' + wd.rakip.son_tarama;
+      }
+
+      if (wd.hava && wd.hava.son_tarama !== '—') {
+        const aktif = wd.hava.uyari_aktif === 'true';
+        const uyariEl = document.getElementById('hava-uyari');
+        const detay = wd.hava.uyari_detay;
+        uyariEl.textContent = detay && detay !== '—' ? detay : 'Önemli hava uyarısı yok';
+        uyariEl.style.color = aktif ? 'var(--amber)' : 'var(--green)';
+        const statusEl = document.getElementById('hava-status');
+        statusEl.textContent = aktif ? '⚠ Uyarı' : '✓ Normal';
+        statusEl.className = 'wdc-status ' + (aktif ? 'warn' : 'ok');
+        document.getElementById('hava-tarama').textContent = 'Son tarama: ' + wd.hava.son_tarama;
+      }
+
+      if (wd.etkinlik && wd.etkinlik.son_tarama !== '—') {
+        const buyuk = wd.etkinlik.buyuk_etkinlik_uyari === 'true';
+        const uyariEl = document.getElementById('etkinlik-uyari');
+        const detay = wd.etkinlik.uyari_detay;
+        uyariEl.textContent = detay && detay !== '—' ? detay : 'Büyük etkinlik tespit edilmedi';
+        uyariEl.style.color = buyuk ? 'var(--amber)' : 'var(--muted)';
+        const statusEl = document.getElementById('etkinlik-status');
+        statusEl.textContent = buyuk ? '🎭 Etkinlik' : '✓ Sakin';
+        statusEl.className = 'wdc-status ' + (buyuk ? 'warn' : 'ok');
+        document.getElementById('etkinlik-tarama').textContent = 'Son tarama: ' + wd.etkinlik.son_tarama;
+      }
+    }
+  } catch (e) {
+    console.info('Dashboard API erişilemedi, statik veri gösteriliyor.');
+  }
+}
+
+loadVaultData();
+
+// -----------------------------------------------------------------------
+// Cash flow chart — 13 hafta: [gelir, gider] çiftleri (₺K)
+const cfData = [
+  [180, 95], [210, 98], [165, 92], [195, 100], [240, 105],
+  [155, 87], [68, 80],  [290, 110],[320, 115], [285, 108],
+  [260, 104],[310, 112],[350, 118]
+];
+const maxVal = Math.max(...cfData.flat()) * 1.1;
+const chart = document.getElementById('cf-chart');
+cfData.forEach(([inc, exp]) => {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; height:100%; justify-content:flex-end;';
+
+  const incBar = document.createElement('div');
+  incBar.className = 'chart-bar income';
+  incBar.style.cssText = `width:100%; height:${(inc/maxVal*100)}%;`;
+  const t1 = document.createElement('div'); t1.className='tooltip'; t1.textContent='₺'+inc+'K'; incBar.appendChild(t1);
+
+  const expBar = document.createElement('div');
+  expBar.className = 'chart-bar expense';
+  expBar.style.cssText = `width:100%; height:${(exp/maxVal*100)}%; position:relative;`;
+  const t2 = document.createElement('div'); t2.className='tooltip'; t2.textContent='₺'+exp+'K'; expBar.appendChild(t2);
+
+  wrap.appendChild(incBar); wrap.appendChild(expBar);
+  chart.appendChild(wrap);
+});
+
+// Date
+const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const now = new Date();
+document.getElementById('date').textContent = now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ', ' + days[now.getDay()];
+document.getElementById('updated').textContent = 'Son güncelleme: ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+</script>
+</body>
+</html>
